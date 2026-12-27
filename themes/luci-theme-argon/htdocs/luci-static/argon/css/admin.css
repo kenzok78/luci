@@ -22,18 +22,25 @@
   box-shadow: var(--sidebar-shadow);
 }
 .main-left .sidenav-header {
+  container-type: inline-size;
   padding: 1.5rem 0.5rem;
   text-align: center;
 }
 .main-left .sidenav-header .brand {
   display: block;
-  margin: 0 2rem;
   font-size: 1.8rem;
-  font-family: "TypoGraphica";
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  font-family: var(--font-family-brand);
   color: var(--sidebar-brand-color);
   text-decoration: none;
   text-align: center;
   cursor: default;
+}
+@supports (font-size: 1cqi) {
+  .main-left .sidenav-header .brand {
+    font-size: clamp(1rem, calc(99cqi / var(--hostname-ems, 1)), 1.8rem);
+  }
 }
 .main-left .sidenav-header .brand .logo {
   max-width: 100%;
@@ -69,12 +76,12 @@
   cursor: default;
 }
 .main-left .nav > li > :is(a, button):first-child.active {
-  color: var(--accent-text);
-  background: var(--primary);
+  color: var(--menu-highlight-text);
+  background: var(--accent-fill);
 }
 .main-left .nav > li > :is(a, button):first-child.active::after {
   transform: rotate(0deg);
-  color: var(--accent-text);
+  color: var(--menu-highlight-text);
 }
 @media (hover: hover) {
   .main-left .nav > li > :is(a, button):first-child {
@@ -82,8 +89,8 @@
   }
   .main-left .nav > li > :is(a, button):first-child:hover {
     cursor: pointer;
-    color: var(--accent-text);
-    background: var(--primary);
+    color: var(--menu-highlight-text);
+    background: var(--accent-fill);
   }
 }
 .main-left .nav > li > :is(a, button):first-child .menu-icon {
@@ -113,14 +120,14 @@
   color: var(--menu-icon-muted);
 }
 .main-left .nav > li > :is(a, button):first-child.active .menu-icon {
-  color: var(--accent-text);
+  color: var(--menu-highlight-text);
 }
 @media (hover: hover) {
   .main-left .nav > li > :is(a, button):first-child .menu-icon {
     transition: color 0.15s ease;
   }
   .main-left .nav > li > :is(a, button):first-child:hover .menu-icon {
-    color: var(--accent-text);
+    color: var(--menu-highlight-text);
   }
 }
 .main-left .nav li {
@@ -343,7 +350,7 @@ header .fill .container .flex1 .brand {
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 1.5rem;
-  font-family: "TypoGraphica";
+  font-family: var(--font-family-brand);
   color: var(--header-color);
   text-decoration: none;
   cursor: default;
@@ -779,6 +786,9 @@ span.spinning {
   gap: var(--section-gap);
   container-type: inline-size;
 }
+form > .cbi-map + .cbi-page-actions {
+  margin-block-start: var(--section-gap);
+}
 .cbi-map-descr {
   font-size: small;
   line-height: 1.5;
@@ -1157,7 +1167,7 @@ header .header-actions {
   height: 1.75rem;
   padding: 0;
   border: 1px solid transparent;
-  border-radius: var(--radius-circle);
+  border-radius: calc(50% * var(--radius-scale));
   background: var(--surface-raised);
   color: var(--text-strong);
   cursor: pointer;
@@ -1204,7 +1214,7 @@ header .header-actions {
   max-height: calc(100dvh - 5rem);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: calc(var(--radius-card) - var(--radius-small) - 1px);
+  padding: calc(var(--control-gap) - 1px);
   margin: 0;
   color: var(--dropdown-text);
   background: var(--surface-panel);
@@ -1466,6 +1476,35 @@ header .header-actions {
   --form-label-padding: 2rem;
   --form-control-min-width: 18rem;
   --form-control-width: auto;
+}
+input::placeholder,
+textarea::placeholder,
+.cbi-dropdown[empty] > .more,
+.cbi-dropdown > ul > li[placeholder] {
+  color: var(--placeholder-color);
+  font-style: italic;
+  opacity: 1;
+}
+input:not(.btn, .cbi-button, [type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]),
+select,
+textarea,
+.cbi-dropdown:not(.btn, .cbi-button) {
+  --control-text: var(--text-strong);
+}
+input:not(.btn, .cbi-button, [type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"]):is(:disabled, [disabled]),
+select:is(:disabled, [disabled]),
+textarea:is(:disabled, [disabled]),
+.cbi-dropdown:not(.btn, .cbi-button):is(:disabled, [disabled]) {
+  background-color: var(--control-disabled-bg);
+  color: var(--text-color);
+  border-color: var(--border-emphasis);
+  border-style: dashed;
+  opacity: 1;
+  cursor: not-allowed;
+}
+input:is([type="checkbox"], [type="radio"]):disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 .cbi-section-node {
   display: flex;
@@ -1869,7 +1908,6 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
   word-break: break-word;
   font-size: 0.875rem;
   line-height: 1.5rem;
-  color: var(--muted-text);
   border: 1px solid var(--control-border);
   border-radius: var(--radius-control) 0 0 var(--radius-control);
   border-right-width: 0;
@@ -1908,9 +1946,9 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
   padding: 0.5rem 0 !important;
   font-weight: normal;
   font-size: 1.2rem;
-  color: var(--accent-text);
-  background-color: var(--primary);
-  border: 1px solid var(--primary);
+  color: var(--primary-button-text);
+  background-color: var(--primary-button-bg);
+  border: 1px solid var(--primary-button-bg);
 }
 .cbi-dynlist > .add-item:not([ondrop]) > input {
   overflow: hidden;
@@ -1972,12 +2010,6 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
 }
 .cbi-button-apply > ul.preview {
   display: none;
-}
-.cbi-button-apply > ul.preview li {
-  color: var(--accent-text);
-}
-.cbi-button-apply > ul:first-child li {
-  color: var(--accent-text);
 }
 .cbi-dropdown > .open {
   display: flex;
@@ -2100,9 +2132,6 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
 .cbi-dropdown[open] > ul.dropdown > li .hide-close {
   display: initial;
 }
-.cbi-dropdown.cbi-button-positive > ul:not(.dropdown) > li[display="0"] {
-  color: var(--accent-text);
-}
 .cbi-dropdown[disabled] {
   pointer-events: none;
   opacity: 0.6;
@@ -2177,7 +2206,7 @@ body:not(.Interfaces) .cbi-rowstyle-2:first-child {
   overscroll-behavior: contain;
   margin: 0.25rem 0;
   left: 0;
-  padding: calc(var(--radius-panel) - var(--radius-small) - 1px);
+  padding: calc(0.25rem - 1px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-panel);
   background: var(--surface-panel);
@@ -2806,10 +2835,10 @@ code {
   color: var(--iface-head-text);
 }
 .ifacebox-head.active {
-  background: var(--primary);
+  background: var(--accent-fill);
 }
 .ifacebox-head.active * {
-  color: var(--accent-text);
+  color: var(--text-on-accent);
 }
 .ifacebox-body {
   background-color: var(--iface-body-bg);
@@ -2823,6 +2852,14 @@ code {
   display: inline-block;
   padding: 0.2rem 0.5rem;
   border-radius: var(--radius-small);
+}
+.zonebadge[style*="--zone-color-rgb"],
+.ifacebox-head[style*="--zone-color-rgb"] {
+  color: var(--zone-custom-label-color);
+}
+.zonebadge[style*="--zone-color-rgb"] strong,
+.ifacebox-head[style*="--zone-color-rgb"] strong {
+  color: inherit;
 }
 .zonebadge[style*="--zone-color-rgb"][style*="144, 240, 144"],
 .ifacebox-head[style*="--zone-color-rgb"][style*="144, 240, 144"] {
@@ -2844,14 +2881,6 @@ code {
 .ifacebox-head[style*="--zone-color-rgb"][style*="238, 238, 238"] {
   background-color: rgb(var(--zone-color-rgb)) !important;
   color: var(--zone-label-color);
-}
-.zonebadge[style*="--zone-color-rgb"][style*="144, 240, 144"] strong,
-.ifacebox-head[style*="--zone-color-rgb"][style*="144, 240, 144"] strong,
-.zonebadge[style*="--zone-color-rgb"][style*="240, 144, 144"] strong,
-.ifacebox-head[style*="--zone-color-rgb"][style*="240, 144, 144"] strong,
-.zonebadge[style*="--zone-color-rgb"][style*="238, 238, 238"] strong,
-.ifacebox-head[style*="--zone-color-rgb"][style*="238, 238, 238"] strong {
-  color: inherit;
 }
 .zonebadge .ifacebadge {
   margin: 0.1rem 0.2rem;
@@ -4865,9 +4894,6 @@ pre.command-output {
 [data-page="admin-network-diagnostics"] .diag-action .cbi-dropdown:not([multiple]) > .more {
   display: none;
 }
-[data-page="admin-network-diagnostics"] .cbi-dropdown .open {
-  color: var(--accent-text);
-}
 [data-page="admin-network-firewall-custom"] #view p,
 [data-page="admin-status-routes"] #view p {
   padding: 0 1.25rem;
@@ -5100,6 +5126,13 @@ pre.command-output {
 [data-page="admin-status-overview"] #view > div:first-child {
   gap: 0 !important;
 }
+@media screen and (max-width: 1152px) {
+  [data-page="admin-status"] .td:has(> .nss-pills),
+  [data-page="admin-status-overview"] .td:has(> .nss-pills) {
+    container: nss-readings / inline-size;
+    min-inline-size: min(100%, 12em);
+  }
+}
 [data-page="admin-status"] #view div:is(:has(> .ifacebox > .ifacebox-body > img[src*=\"/icons/port_\"]), .argon-port-grid),
 [data-page="admin-status-overview"] #view div:is(:has(> .ifacebox > .ifacebox-body > img[src*=\"/icons/port_\"]), .argon-port-grid) {
   display: grid !important;
@@ -5196,6 +5229,13 @@ pre.command-output {
   white-space: normal;
   overflow-wrap: anywhere;
 }
+@container nss-readings (max-width: 24em) {
+  .nss-pills:has(> span + span) {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto) max-content;
+    max-inline-size: 100%;
+  }
+}
 [data-page="admin-status-realtime"] .cbi-section > div:has(> svg),
 [data-page="admin-status-realtime-load"] .cbi-section > div:has(> svg),
 [data-page="admin-status-realtime-bandwidth"] .cbi-section > div:has(> svg),
@@ -5282,6 +5322,9 @@ pre.command-output {
   [data-page="admin-status-realtime-connections"] .table:has(.td[id*="_bw_"]) .td:nth-child(even) {
     text-align: end !important;
   }
+}
+[data-page="admin-status-realtime-connections"] .main-right {
+  overflow-anchor: none;
 }
 [data-page="admin-status-realtime-connections"] #settings-row {
   flex-wrap: wrap;
@@ -5864,8 +5907,8 @@ pre.command-output {
 }
 [data-page^="admin-services-openclash"] {
   --oc-accent: var(--primary);
-  --oc-accent-hover: var(--primary);
-  --oc-accent-strong: var(--primary);
+  --oc-accent-hover: var(--accent-fill);
+  --oc-accent-strong: var(--accent-fill);
   --oc-accent-a5: transparent;
   --oc-accent-a10: transparent;
   --oc-accent-a20: transparent;
@@ -5889,8 +5932,8 @@ pre.command-output {
 }
 @supports (color: color-mix(in srgb, red, blue)) {
   [data-page^="admin-services-openclash"] {
-    --oc-accent-hover: color-mix(in srgb, var(--oc-accent) 88%, black);
-    --oc-accent-strong: color-mix(in srgb, var(--oc-accent) 78%, black);
+    --oc-accent-hover: color-mix(in srgb, var(--accent-fill) 88%, black);
+    --oc-accent-strong: color-mix(in srgb, var(--accent-fill) 78%, black);
     --oc-accent-a5: color-mix(in srgb, var(--oc-accent) 5%, transparent);
     --oc-accent-a10: color-mix(in srgb, var(--oc-accent) 10%, transparent);
     --oc-accent-a20: color-mix(in srgb, var(--oc-accent) 20%, transparent);
@@ -5920,7 +5963,7 @@ pre.command-output {
   --primary-bright: var(--oc-accent) !important;
   --btn-primary-hover: var(--oc-accent-hover) !important;
   --announcement-end: var(--oc-accent-strong) !important;
-  --card-btn-bg: var(--oc-accent) !important;
+  --card-btn-bg: var(--accent-fill) !important;
   --card-accent: var(--oc-accent) !important;
   --primary-a5: var(--oc-accent-a5) !important;
   --primary-a10: var(--oc-accent-a10) !important;
@@ -5974,9 +6017,9 @@ pre.command-output {
 [data-page^="admin-services-openclash"] input.cbi-input-reload,
 [data-page^="admin-services-openclash"] input.cbi-input-save,
 [data-page^="admin-services-openclash"] .btn.primary {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--primary-button-text) !important;
+  border-color: var(--primary-button-bg) !important;
+  background: var(--primary-button-bg) !important;
 }
 [data-page^="admin-services-openclash"] .cbi-button.cbi-button-remove,
 [data-page^="admin-services-openclash"] .cbi-button.cbi-button-negative,
@@ -6069,9 +6112,9 @@ pre.command-output {
 [data-page^="admin-services-openclash"] .oc .radio-button input[type="radio"]:checked + label,
 [data-page^="admin-services-openclash"] .oc #tab-header > ul.cbi-tabmenu > li.cbi-tab,
 [data-page^="admin-services-openclash"] .oc #tab-header > ul.oc-tabmenu > li.oc-tab {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--text-on-accent) !important;
+  border-color: var(--accent-fill) !important;
+  background: var(--accent-fill) !important;
 }
 [data-page^="admin-services-openclash"] .oc .radio-button input[type="radio"]:checked + label {
   box-shadow: 0 1px 2px var(--oc-accent-a10) !important;
@@ -6107,7 +6150,7 @@ pre.command-output {
 }
 [data-page^="admin-services-openclash"] .oc .announcement-banner,
 [data-page^="admin-services-openclash"] .oc .oix-announcement {
-  background: linear-gradient(275deg, var(--oc-accent), var(--oc-accent-strong)) !important;
+  background: linear-gradient(275deg, var(--accent-fill), var(--oc-accent-strong)) !important;
 }
 [data-page^="admin-services-openclash"] .oc .announcement-banner::before,
 [data-page^="admin-services-openclash"] .oc .oix-announcement::before {
@@ -6266,12 +6309,12 @@ pre.command-output {
   background: var(--oc-surface) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li.cbi-tab {
-  color: var(--accent-text) !important;
-  border-color: var(--oc-accent) !important;
-  background: var(--oc-accent) !important;
+  color: var(--text-on-accent) !important;
+  border-color: var(--accent-fill) !important;
+  background: var(--accent-fill) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li.cbi-tab > a {
-  color: var(--accent-text) !important;
+  color: var(--text-on-accent) !important;
 }
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li:not(.cbi-tab):hover,
 [data-page^="admin-services-openclash"] #cbi-openclash [id^="tab-header-openclash-"] > ul.cbi-tabmenu > li:not(.cbi-tab):focus {
@@ -6863,6 +6906,27 @@ pre.command-output {
   contain: none !important;
   clip-path: none !important;
 }
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-node:not(.cbi-section-node-tabbed):where(:has(> .cbi-value, > [id] > .cbi-value)) {
+  padding-block: var(--field-gap);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-descr:not(:empty) ~ .cbi-section-node:not(.cbi-section-node-tabbed) {
+  padding-block-start: 0;
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-value {
+  padding-block: var(--field-gap);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-value ~ .cbi-value,
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-descr:not(:empty) ~ .cbi-value {
+  padding-block-start: 0;
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section > .cbi-section-create {
+  padding: var(--field-gap) var(--section-inset);
+}
+[data-page="admin-services-shadowsocksr-status"] #cbi-Version .cbi-section-node > [id^="cbi-Version-"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--control-gap);
+}
 /* openvpn bug fix */
 .OpenVPN a {
   line-height: initial !important;
@@ -6911,9 +6975,9 @@ pre.command-output {
   flex: 0 0 auto;
 }
 [data-page^="admin-vpn-easytier"] #maincontent .et-refresh-btn {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--accent-text);
+  background: var(--primary-button-bg);
+  border-color: var(--primary-button-bg);
+  color: var(--primary-button-text);
 }
 [data-page^="admin-vpn-easytier"] #maincontent .et-error {
   color: var(--danger);
@@ -6963,8 +7027,8 @@ pre.command-output {
   box-shadow: var(--section-shadow);
 }
 .node-services-vssr .cbi-section-table-row.fast {
-  color: var(--accent-text);
-  background: var(--primary) !important;
+  color: var(--text-on-accent);
+  background: var(--accent-fill) !important;
 }
 .node-services-vssr .incon:nth-child(2) {
   border-right: 1px solid var(--separator-color);
@@ -7429,6 +7493,9 @@ pre.command-output {
     width: 0;
     overflow-x: hidden;
   }
+  .main-left:not(.active, :focus-within) {
+    visibility: hidden;
+  }
   .main-left.active {
     width: var(--sidebar-width);
   }
@@ -7502,10 +7569,11 @@ pre.command-output {
 }
 @media screen and (max-width: 768px) and (prefers-reduced-motion: no-preference) {
   .main-left {
-    transition: width 0.2s cubic-bezier(0.2, 0, 0, 1);
+    transition: width 0.2s cubic-bezier(0.2, 0, 0, 1), visibility 0s 0.2s;
   }
   .main-left.active {
-    transition-duration: 0.3s;
+    transition-duration: 0.3s, 0s;
+    transition-delay: 0s;
   }
 }
 @media screen and (max-width: 600px) {

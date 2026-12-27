@@ -39,22 +39,6 @@ function rgb(hex) {
 	return map([1, 3, 5], offset => int(substr(hex, offset, 2), 16) / 255.0);
 }
 
-function luminance(hex) {
-	let v = map(rgb(hex), linear);
-	return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
-}
-
-export function contrast(a, b) {
-	let x = luminance(a), y = luminance(b);
-	return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05);
-};
-
-// The higher-contrast of black and white meets 4.5:1 on every opaque sRGB fill.
-export function on_primary(color) {
-	let l = luminance(normalize_hex(color) ?? '#5e72e4');
-	return 1.05 / (l + 0.05) >= (l + 0.05) / 0.05 ? '#ffffff' : '#000000';
-};
-
 function oklab(hex) {
 	let v = map(rgb(hex), linear), r = v[0], g = v[1], b = v[2];
 	let l = pow(0.412221469470763 * r + 0.5363325372617348 * g + 0.0514459932675022 * b, 1.0 / 3);
@@ -106,20 +90,11 @@ function tone(seed, lightness, scale) {
 export function dark_palette(color, custom) {
 	color = normalize_hex(color) ?? '#5e72e4';
 	let seed = oklab(color);
-	let fill = color;
-	if (!custom) {
-		for (let l = 0.57; l >= 0.3; l -= 0.01) {
-			fill = tone(seed, l, 0.8);
-			if (contrast('#ffffff', fill) >= 4.6)
-				break;
-		}
-	}
 	let link = tone(seed, 0.82, 0.65);
 	// Field edges keep more chroma than the pale keyboard focus ring.
 	let control_focus = tone(seed, 0.69, 0.95);
 	return {
-		primary: fill,
-		on_primary: on_primary(fill),
+		primary: custom ? color : tone(seed, 0.56, 0.8),
 		link: link,
 		focus: tone(seed, 0.90, 0.4),
 		control_focus: control_focus,
